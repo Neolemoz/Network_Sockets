@@ -1,6 +1,5 @@
 package org.example.chatapp.repository;
 
-import lombok.RequiredArgsConstructor;
 import org.example.chatapp.model.MessageModel;
 import org.example.chatapp.model.UserModel;
 import org.springframework.stereotype.Repository;
@@ -10,11 +9,14 @@ import java.util.List;
 import java.util.UUID;
 
 @Repository
-@RequiredArgsConstructor
 public class MyMessageRepository implements MessageRepository {
 
     private final List<MessageModel> messages = new ArrayList<>();
     private final UserRepository userRepository;
+
+    public MyMessageRepository(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
 
     @Override
     public List<MessageModel> getMessages() {
@@ -41,6 +43,11 @@ public class MyMessageRepository implements MessageRepository {
         MessageModel messageModel = getMessage(userID, messageID);
         if (messageModel == null) return false;
 
+        if (messageModel.isDeleted()) return false;
+        if (messageModel.getUser() == null || !messageModel.getUser().getUserID().equals(userID)) {
+            return false;
+        }
+
         // ✅ soft delete (ห้าม remove)
         messageModel.setDeleted(true);
         return true;
@@ -63,7 +70,6 @@ public class MyMessageRepository implements MessageRepository {
         String key = (filter == null) ? "" : filter;
 
         for (MessageModel m : messages) {
-            // จะให้ค้นหาเฉพาะที่ยังไม่ลบก็ได้ (แนะนำ)
             if (!m.isDeleted() && m.getMessage() != null && m.getMessage().contains(key)) {
                 result.add(m);
             }
@@ -80,10 +86,8 @@ public class MyMessageRepository implements MessageRepository {
         MessageModel messageModel = getMessage(userID, messageID);
         if (messageModel == null) return false;
 
-        // กันเคสแก้ข้อความที่ถูกลบแล้ว
         if (messageModel.isDeleted()) return false;
 
-        // เช็คว่าเป็นเจ้าของข้อความจริง (เทียบ userID)
         if (messageModel.getUser() == null || !messageModel.getUser().getUserID().equals(userID)) {
             return false;
         }

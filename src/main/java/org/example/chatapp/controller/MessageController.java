@@ -1,6 +1,5 @@
 package org.example.chatapp.controller;
 
-import lombok.RequiredArgsConstructor;
 import org.example.chatapp.dto.CreateMessage;
 import org.example.chatapp.dto.EditMessage;
 import org.example.chatapp.model.MessageModel;
@@ -12,10 +11,13 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/message")
-@RequiredArgsConstructor
 public class MessageController {
 
     private final MessageRepository messageRepository;
+
+    public MessageController(MessageRepository messageRepository) {
+        this.messageRepository = messageRepository;
+    }
 
     @GetMapping
     public List<MessageModel> getMessages() {

@@ -1,19 +1,44 @@
 package org.example.chatapp.model;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.Setter;
-
 import java.util.UUID;
 
-@AllArgsConstructor
-@Getter
-@Setter
 public class MessageModel {
+
     private UUID messageID;
     private UserModel user;
     private String message;
-
-    // ✅ เพิ่มสำหรับ Soft Delete
     private boolean deleted;
+
+    public MessageModel() {}
+
+    public MessageModel(UUID messageID, UserModel user, String message, boolean deleted) {
+        this.messageID = messageID;
+        this.user = user;
+        this.message = message;
+        this.deleted = deleted;
+    }
+
+    public UUID getMessageID() {
+        return messageID;
+    }
+
+    public UserModel getUser() {
+        return user;
+    }
+
+    public String getMessage() {
+        return message;
+    }
+
+    public boolean isDeleted() {
+        return deleted;
+    }
+
+    public void setDeleted(boolean deleted) {
+        this.deleted = deleted;
+    }
+
+    public void setMessage(String message) {
+        this.message = message;
+    }
 }
